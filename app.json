@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "TaskManager",
+    "slug": "TaskManagerApp",
+    "version": "1.0.0",
+    "scheme": "taskmanager",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.donjete.taskmanager"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#475569",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.donjete.taskmanager",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

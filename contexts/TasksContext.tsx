@@ -39,33 +39,42 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [filter, setFilter] = useState<TaskFilter>('all');
 
+  // The latest task list, readable from async callbacks without re-creating
+  // them. It is written in the same step as the state (in `commit`), not in an
+  // effect, so two changes made before React re-renders both see each other.
   const allTasksRef = useRef<Task[]>([]);
-  useEffect(() => {
-    allTasksRef.current = allTasks;
-  }, [allTasks]);
+  const commit = useCallback((next: Task[]) => {
+    allTasksRef.current = next;
+    setAllTasks(next);
+  }, []);
 
   useEffect(() => {
     (async () => {
       try {
         setIsLoading(true);
         const stored = await StorageService.getTasks();
-        setAllTasks(stored);
+        commit(stored);
       } finally {
         setIsLoading(false);
       }
     })();
-  }, []);
+  }, [commit]);
 
-  const persist = useCallback(async (updated: Task[]): Promise<void> => {
-    const previous = allTasksRef.current;
-    setAllTasks(updated);
-    try {
-      await StorageService.saveTasks(updated);
-    } catch (error) {
-      setAllTasks(previous);
-      throw error;
-    }
-  }, []);
+  // Show the change at once, then save. If saving fails, undo it, but only if
+  // nothing has changed since: a newer change already holds the right list.
+  const persist = useCallback(
+    async (updated: Task[]): Promise<void> => {
+      const previous = allTasksRef.current;
+      commit(updated);
+      try {
+        await StorageService.saveTasks(updated);
+      } catch (error) {
+        if (allTasksRef.current === updated) commit(previous);
+        throw error;
+      }
+    },
+    [commit],
+  );
 
   const addTask = useCallback(
     async (title: string, description: string): Promise<Task> => {

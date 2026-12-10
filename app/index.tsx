@@ -82,7 +82,13 @@ export default function TaskListScreen() {
             </Text>
           )}
         </View>
-        <TouchableOpacity style={styles.addButton} onPress={() => router.push('/task/new')} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={styles.addButton}
+          onPress={() => router.push('/task/new')}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Add task"
+        >
           <Ionicons name="add" size={24} color={colors.text.inverse} />
         </TouchableOpacity>
       </View>

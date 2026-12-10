@@ -23,6 +23,9 @@ export function QuoteCard({ quote, isLoading, error, onRefresh }: QuoteCardProps
           onPress={onRefresh}
           disabled={isLoading}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel="Load another quote"
+          accessibilityState={{ disabled: isLoading, busy: isLoading }}
         >
           <Ionicons
             name="refresh"

@@ -36,6 +36,9 @@ export function FilterBar({ activeFilter, stats, onFilterChange }: FilterBarProp
             style={[styles.chip, isActive && styles.chipActive]}
             onPress={() => onFilterChange(option.key)}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`${option.label}, ${option.count}`}
+            accessibilityState={{ selected: isActive }}
           >
             <Text style={[styles.chipLabel, isActive && styles.chipLabelActive]}>
               {option.label}

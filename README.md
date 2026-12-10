@@ -1,6 +1,8 @@
 # TaskManager — Personal Task Management App
 
-A production-ready React Native mobile app built with Expo SDK 54 and TypeScript for managing personal tasks.
+[![CI](https://github.com/donjetet/TaskManagerApp/actions/workflows/ci.yml/badge.svg)](https://github.com/donjetet/TaskManagerApp/actions/workflows/ci.yml)
+
+A React Native task manager built with Expo SDK 54 and TypeScript. I built it as a take-home assignment during a hiring process, then kept improving it after submitting: tests, CI, accessibility, and two state bugs the tests uncovered. See [After submission](#after-submission).
 
 ---
 
@@ -15,7 +17,7 @@ A production-ready React Native mobile app built with Expo SDK 54 and TypeScript
 - **Input Validation** — Required field checks, min/max length enforcement
 - **Local Persistence** — Tasks saved to device via `AsyncStorage` (survives app restart)
 
-### Bonus
+### Extras
 - **Search** — Filter tasks by title and description in real time
 - **Filter Chips** — Filter by All / Pending / Completed with live counts
 - **Motivational Quote** — Random quote fetched from [dummyjson.com](https://dummyjson.com/quotes/random) on every app open, with a refresh button and pull-to-refresh
@@ -30,6 +32,7 @@ A production-ready React Native mobile app built with Expo SDK 54 and TypeScript
 |---|---|
 | Framework | React Native (Expo SDK 54) |
 | Language | TypeScript (strict mode) |
+| Testing | Jest (jest-expo), React Native Testing Library, GitHub Actions |
 | Navigation | Expo Router v6 (file-based) |
 | State | React Context + `useState` / `useRef` |
 | Persistence | `@react-native-async-storage/async-storage` |
@@ -101,7 +104,7 @@ utils/
 
 ```bash
 # 1. Clone the repository
-git clone <your-repo-url>
+git clone https://github.com/donjetet/TaskManagerApp.git
 cd TaskManagerApp
 
 # 2. Install dependencies
@@ -115,6 +118,13 @@ npm start
 #    - Or press `a` for Android emulator
 #    - Or press `i` for iOS simulator (Mac only)
 #    - Or press `w` for web browser
+```
+
+### Tests and type check
+
+```bash
+npm test            # 24 tests: validation, storage, task state, task card
+npm run typecheck   # TypeScript, strict
 ```
 
 ### Platform-specific commands
@@ -136,10 +146,10 @@ All task state lives in `TasksContext`, mounted once at the root layout. This en
 Each screen delegates all state and business logic to a dedicated hook (`useNewTask`, `useTaskDetail`). The screen file only renders JSX. This keeps screens thin and makes logic independently testable without mounting the screen.
 
 ### `useRef` for async closure safety
-Mutation callbacks (`addTask`, `toggleTask`, `deleteTask`, `updateTask`) read the current task list via a `useRef` updated each render. This avoids stale closures in async callbacks without re-creating the callbacks on every state change.
+Mutation callbacks (`addTask`, `toggleTask`, `deleteTask`, `updateTask`) read the current task list from a ref, so they stay stable without stale closures. The ref is written in the same step as the state, not in an effect after render, so two changes made in quick succession both see each other.
 
 ### Optimistic updates with rollback
-`persist()` in `TasksContext` updates UI state immediately before the AsyncStorage write completes. If the write fails, state is rolled back to the previous snapshot. Users see instant feedback with no risk of UI/storage divergence.
+`persist()` in `TasksContext` updates the UI immediately, then saves. If the save fails, the change is undone, unless a newer change has happened since, in which case the newer list stays.
 
 ### `memo` + stable callbacks on list items
 `TaskCard` and `ListHeader` are wrapped in `React.memo`. Their callbacks are stabilised with `useCallback` in the parent. This prevents unnecessary re-renders of unchanged list items when only one task changes.
@@ -152,19 +162,12 @@ Screens are co-located with their route in the `app/` directory. The `task/new` 
 
 ---
 
-## What Was Implemented
+## After submission
 
-| Requirement | Status |
-|---|---|
-| Task list screen | ✅ |
-| Add new task | ✅ |
-| Mark task completed / pending | ✅ |
-| Delete task | ✅ |
-| Task details view | ✅ |
-| Input validation | ✅ |
-| Clean UI | ✅ |
-| Public API integration | ✅ (DummyJSON Quotes) |
-| Search tasks by title and description | ✅ |
-| Filter by status | ✅ |
-| Local storage | ✅ |
-| Navigation | ✅ |
+The assignment's requirements (task list, add, complete, delete, details, validation, a public API, search, filters, local storage, navigation) were all met in the submitted version. Since then:
+
+- **Tests and CI.** 24 Jest tests cover validation, storage, the task state, and the task card, and GitHub Actions runs them with the type check on every push.
+- **Two state bugs fixed.** The task-list ref was updated in an effect, after render, so two quick changes (like toggling two tasks fast) could lose the first, and a failed save could undo a change that had succeeded. Both now have regression tests that fail on the old code.
+- **No silent data loss.** If saved data can't be read, it's kept under a backup key instead of being overwritten by the next save.
+- **Accessibility.** Icon-only buttons have labels and roles, filter chips report which one is selected, and each task card offers *Open details*, *Mark as completed* and *Delete* as screen-reader actions, since VoiceOver reads the card as one element.
+- **Cleanup.** Removed Reanimated, which was installed but never used.

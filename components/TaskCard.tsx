@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
+  AccessibilityActionEvent,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -37,11 +38,41 @@ export const TaskCard = memo(function TaskCard({ task, onToggle, onDelete }: Tas
     router.push(`/task/${task.id}`);
   };
 
+  const isCompleted = task.status === 'completed';
+
+  // VoiceOver reads the whole card as one element, so the buttons inside it
+  // can't be focused on their own. These actions offer the same choices on
+  // the card itself.
+  const accessibilityActions = [
+    { name: 'activate', label: 'Open details' },
+    { name: 'toggle', label: isCompleted ? 'Mark as pending' : 'Mark as completed' },
+    { name: 'delete', label: 'Delete' },
+  ];
+
+  const onAccessibilityAction = (event: AccessibilityActionEvent) => {
+    switch (event.nativeEvent.actionName) {
+      case 'activate':
+        handlePress();
+        break;
+      case 'toggle':
+        onToggle(task.id);
+        break;
+      case 'delete':
+        handleDelete();
+        break;
+    }
+  };
+
   return (
     <TouchableOpacity
       style={[styles.card, task.status === 'completed' && styles.cardCompleted]}
       onPress={handlePress}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={`${task.title}, ${task.status}`}
+      accessibilityHint="Opens the task details"
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
     >
       <View style={styles.header}>
         <Text
@@ -67,6 +98,9 @@ export const TaskCard = memo(function TaskCard({ task, onToggle, onDelete }: Tas
             style={[styles.actionBtn, task.status === 'completed' && styles.actionBtnActive]}
             onPress={() => onToggle(task.id)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: task.status === 'completed' }}
+            accessibilityLabel={`Mark "${task.title}" as ${task.status === 'completed' ? 'pending' : 'completed'}`}
           >
             <Ionicons
               name={task.status === 'completed' ? 'checkmark-circle' : 'checkmark-circle-outline'}
@@ -79,6 +113,8 @@ export const TaskCard = memo(function TaskCard({ task, onToggle, onDelete }: Tas
             style={styles.actionBtn}
             onPress={handleDelete}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={`Delete "${task.title}"`}
           >
             <Ionicons name="trash-outline" size={20} color={colors.danger} />
           </TouchableOpacity>

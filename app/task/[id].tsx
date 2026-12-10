@@ -63,10 +63,20 @@ export default function TaskDetailScreen() {
               </TouchableOpacity>
             ) : (
               <View style={styles.headerActions}>
-                <TouchableOpacity onPress={enterEdit} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <TouchableOpacity
+                  onPress={enterEdit}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Edit task"
+                >
                   <Ionicons name="create-outline" size={22} color={colors.primary} />
                 </TouchableOpacity>
-                <TouchableOpacity onPress={handleDelete} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <TouchableOpacity
+                  onPress={handleDelete}
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  accessibilityRole="button"
+                  accessibilityLabel="Delete task"
+                >
                   <Ionicons name="trash-outline" size={22} color={colors.danger} />
                 </TouchableOpacity>
               </View>

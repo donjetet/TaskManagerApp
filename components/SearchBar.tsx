@@ -22,9 +22,15 @@ export function SearchBar({ value, onChangeText, placeholder = 'Search tasks...'
         returnKeyType="search"
         autoCorrect={false}
         autoCapitalize="none"
+        accessibilityLabel="Search tasks"
       />
       {value.length > 0 && (
-        <TouchableOpacity onPress={() => onChangeText('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity
+          onPress={() => onChangeText('')}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+        >
           <Ionicons name="close-circle" size={18} color={colors.text.muted} />
         </TouchableOpacity>
       )}

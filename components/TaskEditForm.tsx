@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, TextInput, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { Input } from './ui/Input';
 import { spacing } from '../constants/theme';
 
@@ -11,7 +12,7 @@ interface TaskEditFormProps {
   errors: { title?: string; description?: string };
   onTitleChange: (text: string) => void;
   onDescriptionChange: (text: string) => void;
-  descriptionRef: React.RefObject<TextInput | null>;
+  descriptionRef: React.RefObject<TextInputInstance | null>;
 }
 
 export function TaskEditForm({

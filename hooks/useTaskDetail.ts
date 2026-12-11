@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
-import { Alert, TextInput } from 'react-native';
+import { Alert } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Task } from '../types';
 import { useTasksContext } from '../contexts/TasksContext';
@@ -19,7 +20,7 @@ export interface TaskDetailState {
   editDescription: string;
   editErrors: EditErrors;
   isSaving: boolean;
-  descriptionRef: React.RefObject<TextInput | null>;
+  descriptionRef: React.RefObject<TextInputInstance | null>;
   enterEdit: () => void;
   cancelEdit: () => void;
   handleSaveEdit: () => Promise<void>;
@@ -41,7 +42,7 @@ export function useTaskDetail(id: string): TaskDetailState {
   const [editErrors, setEditErrors] = useState<EditErrors>({});
   const [isSaving, setIsSaving] = useState(false);
 
-  const descriptionRef = useRef<TextInput | null>(null);
+  const descriptionRef = useRef<TextInputInstance | null>(null);
   const savingRef = useRef(false);
 
   const enterEdit = useCallback(() => {

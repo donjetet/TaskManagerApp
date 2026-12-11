@@ -7,6 +7,7 @@ import {
   TextInputProps,
   ViewStyle,
 } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { colors, spacing, borderRadius, typography } from '../../constants/theme';
 
 interface InputProps extends TextInputProps {
@@ -17,7 +18,7 @@ interface InputProps extends TextInputProps {
   characterCount?: { current: number; max: number };
 }
 
-export const Input = forwardRef<TextInput, InputProps>(
+export const Input = forwardRef<TextInputInstance, InputProps>(
   ({ label, error, containerStyle, required, characterCount, style, ...rest }, ref) => {
     const hasError = Boolean(error);
 

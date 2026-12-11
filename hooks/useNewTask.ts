@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
-import { Alert, TextInput } from 'react-native';
+import { Alert } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTasksContext } from '../contexts/TasksContext';
 import { validateTaskForm } from '../utils/validation';
@@ -11,7 +12,7 @@ export interface NewTaskState {
   description: string;
   errors: { title?: string; description?: string };
   isSaving: boolean;
-  descriptionRef: React.RefObject<TextInput | null>;
+  descriptionRef: React.RefObject<TextInputInstance | null>;
   handleSave: () => Promise<void>;
   onTitleChange: (text: string) => void;
   onDescriptionChange: (text: string) => void;
@@ -26,7 +27,7 @@ export function useNewTask(): NewTaskState {
   const [errors, setErrors] = useState<{ title?: string; description?: string }>({});
   const [isSaving, setIsSaving] = useState(false);
 
-  const descriptionRef = useRef<TextInput | null>(null);
+  const descriptionRef = useRef<TextInputInstance | null>(null);
   const savingRef = useRef(false);
 
   const handleSave = async () => {

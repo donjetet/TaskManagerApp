@@ -20,7 +20,7 @@ const saved = (overrides: Partial<Task>): Task => ({
 
 async function renderTasks(initial: Task[] = []) {
   await StorageService.saveTasks(initial);
-  const hook = renderHook(() => useTasksContext(), { wrapper });
+  const hook = await renderHook(() => useTasksContext(), { wrapper });
   await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
   return hook;
 }
@@ -112,10 +112,10 @@ describe('TasksContext', () => {
       saved({ id: 'c', title: 'Call mum' }),
     ]);
 
-    act(() => result.current.setSearchQuery('rent'));
+    await act(() => result.current.setSearchQuery('rent'));
     expect(result.current.tasks.map((t) => t.id)).toEqual(['a', 'b']);
 
-    act(() => result.current.setFilter('pending'));
+    await act(() => result.current.setFilter('pending'));
     expect(result.current.tasks.map((t) => t.id)).toEqual(['b']);
 
     expect(result.current.stats).toEqual({ total: 3, completed: 1, pending: 2 });

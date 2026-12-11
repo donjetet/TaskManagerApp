@@ -15,10 +15,10 @@ const task: Task = {
   createdAt: new Date().toISOString(),
 };
 
-function setup(overrides: Partial<Task> = {}) {
+async function setup(overrides: Partial<Task> = {}) {
   const onToggle = jest.fn();
   const onDelete = jest.fn();
-  render(<TaskCard task={{ ...task, ...overrides }} onToggle={onToggle} onDelete={onDelete} />);
+  await render(<TaskCard task={{ ...task, ...overrides }} onToggle={onToggle} onDelete={onDelete} />);
   return { onToggle, onDelete };
 }
 
@@ -28,29 +28,29 @@ beforeEach(() => {
 });
 
 describe('TaskCard', () => {
-  it('exposes the status toggle to screen readers as a checkbox', () => {
-    setup();
+  it('exposes the status toggle to screen readers as a checkbox', async () => {
+    await setup();
     const toggle = screen.getByRole('checkbox', { name: 'Mark "Book flights" as completed' });
     expect(toggle).not.toBeChecked();
   });
 
-  it('describes a completed task as checked', () => {
-    setup({ status: 'completed' });
+  it('describes a completed task as checked', async () => {
+    await setup({ status: 'completed' });
     const toggle = screen.getByRole('checkbox', { name: 'Mark "Book flights" as pending' });
     expect(toggle).toBeChecked();
   });
 
-  it('toggles the task', () => {
-    const { onToggle } = setup();
-    fireEvent.press(screen.getByRole('checkbox'));
+  it('toggles the task', async () => {
+    const { onToggle } = await setup();
+    await fireEvent.press(screen.getByRole('checkbox'));
     expect(onToggle).toHaveBeenCalledWith('t1');
   });
 
-  it('asks before deleting, and deletes only once confirmed', () => {
+  it('asks before deleting, and deletes only once confirmed', async () => {
     const alert = jest.spyOn(Alert, 'alert');
-    const { onDelete } = setup();
+    const { onDelete } = await setup();
 
-    fireEvent.press(screen.getByLabelText('Delete "Book flights"'));
+    await fireEvent.press(screen.getByLabelText('Delete "Book flights"'));
     expect(onDelete).not.toHaveBeenCalled();
 
     const buttons = alert.mock.calls[0][2] ?? [];
@@ -58,15 +58,15 @@ describe('TaskCard', () => {
     expect(onDelete).toHaveBeenCalledWith('t1');
   });
 
-  it('opens the task details', () => {
-    setup();
-    fireEvent.press(screen.getByLabelText('Book flights, pending'));
+  it('opens the task details', async () => {
+    await setup();
+    await fireEvent.press(screen.getByLabelText('Book flights, pending'));
     expect(mockPush).toHaveBeenCalledWith('/task/t1');
   });
 
-  it('offers toggle and delete as screen-reader actions on the card itself', () => {
+  it('offers toggle and delete as screen-reader actions on the card itself', async () => {
     const alert = jest.spyOn(Alert, 'alert');
-    const { onToggle } = setup();
+    const { onToggle } = await setup();
     const card = screen.getByLabelText('Book flights, pending');
 
     expect(card.props.accessibilityActions.map((a: { label: string }) => a.label)).toEqual([
@@ -75,10 +75,10 @@ describe('TaskCard', () => {
       'Delete',
     ]);
 
-    fireEvent(card, 'accessibilityAction', { nativeEvent: { actionName: 'toggle' } });
+    await fireEvent(card, 'accessibilityAction', { nativeEvent: { actionName: 'toggle' } });
     expect(onToggle).toHaveBeenCalledWith('t1');
 
-    fireEvent(card, 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
+    await fireEvent(card, 'accessibilityAction', { nativeEvent: { actionName: 'delete' } });
     expect(alert).toHaveBeenCalled();
   });
 });
